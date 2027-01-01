@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Astralys sur téléphone</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-AXcr6EuDiYs4ohoKjvk2bFxf3byORebN93YCKJkWw+c=' 'unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://asus-x751lab.taila35a2a.ts.net:10000; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta name="description" content="Jouez à Astralys sur votre téléphone, sans rien installer, avec votre compte et les autres joueurs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>html,body{margin:0;height:100%;background:#0b0818;color:#e9e4ff;font:16px system-ui;overflow:hidden;touch-action:none}canvas{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+button{font:600 18px system-ui;padding:14px 34px;border:1px solid #6fe3c4;border-radius:12px;background:#17243a;color:#e9e4ff}#aide{max-width:34em;padding:0 20px;text-align:center;font-size:15px;line-height:1.45;color:#b9b3d6}#v{position:fixed;left:6px;bottom:2px;font:12px system-ui;color:#bfb;text-shadow:0 0 3px #000;pointer-events:none}
+#neuf{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:#0b0818e8;padding:0 20px;text-align:center}#attente{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#0b0818}#barre{width:60vw;height:8px;border-radius:4px;background:#2a2347}#plein{height:100%;width:0;border-radius:4px;background:#6fe3c4}
+#j{position:fixed;left:6px;top:6px;margin:0;font:11px monospace;color:#bfb;white-space:pre-wrap;max-width:90vw;pointer-events:none;display:none}[hidden]{display:none!important}</style></head><body>
+<canvas id="canvas" width="1385" height="640"></canvas><div id="attente"><div id="dit">Astralys sur téléphone</div><div id="aide">Tournez d'abord le téléphone à l'horizontale. Environ 50 Mo à charger, de préférence en Wi-Fi. Vous jouez avec votre compte, dans le même monde que les joueurs sur ordinateur, et sans le son pour l'instant. Ce téléphone reste connecté à votre compte : sur un appareil prêté, déconnectez-vous avant de partir.</div><button id="go">Commencer</button><div id="barre" hidden><div id="plein"></div></div></div><div id="neuf" hidden><div id="neufdit">Astralys a été mis à jour. Votre personnage est enregistré. Si ce message revient, patientez quelques minutes.</div><button id="recharger">Recharger la page</button></div><div id="v"></div><pre id="j"></pre>
+<script type="module">
+if (window.top !== window.self) { document.body.textContent = ""; throw new Error("cadre"); }      // jamais dans la page d'un autre
+let memoire = null;                                            // la mémoire du moteur, où le pinceau écrit lui aussi
+for (const n of ["instantiate", "instantiateStreaming"]) { const v = WebAssembly[n].bind(WebAssembly); WebAssembly[n] = async (...a) => { const r = await v(...a), e = (r.instance || r).exports; if (!memoire && e && e.memory) memoire = e.memory; return r; }; }
+const { loadPyodide } = await import("./pyodide/pyodide.mjs");
+const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), t0 = performance.now();
+const j = t => { $("j").textContent = ($("j").textContent + `[${((performance.now() - t0) / 1000).toFixed(1)}] ${t}\n`).slice(-16000); };
+const etape = (t, n) => { $("dit").textContent = t; $("plein").style.width = n + "%"; j(t); };
+const TOTAL = 51036083, prendre = fetch.bind(globalThis);                // octets à recevoir, écrits par outils/public.py : la taille annoncée par le site est celle d'un fichier parfois compressé
+let recus = 0, compte = true;
+globalThis.fetch = async (...a) => {                           // le moteur va chercher ses fichiers lui-même : on compte tout ce qui arrive, d'où que vienne la demande
+  const r = await prendre(...a); if (!r.ok || !r.body || !TOTAL) return r;
+  return new Response(r.body.pipeThrough(new TransformStream({ transform(m, c) { recus += m.length; c.enqueue(m); avancer(); } })), { status: r.status, headers: r.headers });
+};
+let vu = 0;
+const avancer = () => { const t = performance.now(); if (!compte || t - vu < 100 && recus < TOTAL) return; vu = t; const k = Math.min(1, recus / TOTAL); $("dit").textContent = `${T[8]} ${(k * TOTAL / 1e6).toFixed(0)} / ${(TOTAL / 1e6).toFixed(0)} ${T[9]}`; $("plein").style.width = 2 + k * 83 + "%"; };
+const lire = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + " : " + r.status); return r.arrayBuffer(); };
+const attendre = () => new Promise(r => { $("go").onclick = r; if (q.get("tout")) r(); });
+const TEXTES = {
+  fr: ["fr_FR", "", "", "", "Le moteur…", "Les dessins…", "Le monde…", "La page ne démarre pas. Une capture de cet écran suffit pour comprendre.", "Téléchargement :", "Mo", "", ""],
+  en: ["en_US", "Astralys on your phone", "Start", "Turn your phone sideways first. About 50 MB to load, preferably over Wi-Fi. You play with your own account, in the same world as players on computers, and without sound for now. This phone stays signed in to your account: on a borrowed device, sign out before you leave.", "The engine…", "The artwork…", "The world…", "The page did not start. A screenshot of this is enough to find out why.", "Downloading:", "MB", "Astralys has been updated. Your character is saved. If this message comes back, wait a few minutes.", "Reload the page"],
+  es: ["es_ES", "Astralys en tu teléfono", "Empezar", "Primero pon el teléfono en horizontal. Unos 50 MB por cargar, mejor con wifi. Juegas con tu cuenta, en el mismo mundo que los jugadores de ordenador, y sin sonido por ahora. Este teléfono sigue conectado a tu cuenta: en un dispositivo prestado, cierra la sesión antes de irte.", "El motor…", "Los dibujos…", "El mundo…", "La página no arranca. Una captura de esta pantalla basta para entender por qué.", "Descarga:", "MB", "Astralys se ha actualizado. Tu personaje está guardado. Si este mensaje vuelve, espera unos minutos.", "Recargar la página"],
+  ar: ["ar_MA", "Astralys على هاتفك", "ابدأ", "أدر الهاتف أولًا إلى الوضع الأفقي. حوالي 50 ميغابايت للتحميل، ويُفضَّل عبر الواي فاي. تلعب بحسابك، في العالم نفسه مع لاعبي الحاسوب، ودون صوت حاليًا. يبقى هذا الهاتف متصلًا بحسابك: على جهاز مُستعار، سجّل الخروج قبل أن تغادر.", "المحرّك…", "الرسوم…", "العالم…", "الصفحة لا تبدأ. تكفي صورة لهذه الشاشة لمعرفة السبب.", "التحميل:", "ميغابايت", "تم تحديث Astralys. شخصيتك محفوظة. إذا عادت هذه الرسالة، فانتظر بضع دقائق.", "أعد تحميل الصفحة"] };
+const code = (q.get("langue") || navigator.language || "fr").toLowerCase().slice(0, 2), l = TEXTES[code] ? code : "en", T = TEXTES[l];      // « ?langue=es » : celle de la page qui mène ici
+if (l !== "fr") { document.documentElement.lang = l; document.title = $("dit").textContent = T[1]; $("go").textContent = T[2]; $("aide").textContent = T[3]; $("neufdit").textContent = T[10]; $("recharger").textContent = T[11]; if (l === "ar") $("dit").dir = $("aide").dir = $("neuf").dir = "rtl"; }
+if (q.get("journal")) $("j").style.display = "block";
+try {
+  await attendre(); $("go").hidden = $("aide").hidden = true; $("barre").hidden = false;
+  const H = 640, L = Math.round(Math.max(1024, Math.min(1500, H * innerWidth / innerHeight))), c = $("canvas");      // le jeu garde sa hauteur minimale, sa largeur suit l'écran
+  c.width = L; c.height = H;
+  const cadrer = () => { const k = Math.min(innerWidth / L, innerHeight / H); c.style.setProperty("width", L * k + "px", "important"); c.style.setProperty("height", H * k + "px", "important"); };
+  cadrer(); addEventListener("resize", cadrer);
+  etape(T[4], 2);
+  const [p, pg, pil, jeu, art] = await Promise.all([loadPyodide({ indexURL: new URL("./pyodide/", location).href, stdout: j, stderr: j }), lire("./pyodide/pygame_ce-2.5.7-cp314-cp314-pyemscripten_2026_0_wasm32.whl"), lire("./pyodide/pillow-12.2.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"), lire("./jeu.zip?v=8717d8c76b81"), lire("./art.zip?v=8717d8c76b81")]);
+  p._api._skip_unwind_fatal_error = true;
+  p.canvas.setCanvas2D($("canvas"));
+  try { if (memoire && !q.get("sans")) globalThis.pinceau = (await WebAssembly.instantiate(await lire("./pinceau.wasm?v=8717d8c76b81"), { env: { memory: memoire } })).instance.exports; } catch (e) { j("sans pinceau : " + e); }
+  compte = false; j(`${recus} octets reçus sur ${TOTAL}`); etape(T[5], 88);
+  for (const w of [pg, pil]) p.unpackArchive(w, "wheel", { extractDir: "/lib/python3.14/site-packages" }); p.unpackArchive(jeu, "zip", { extractDir: "/jeu" }); p.unpackArchive(art, "zip", { extractDir: "/jeu" });
+  await new Promise(r => setTimeout(r, 30)); etape(T[6], 94); await new Promise(r => setTimeout(r, 30));
+  globalThis.perime = () => { $("neuf").hidden = false; }; $("recharger").onclick = () => location.reload();
+  globalThis.imageSuivante = () => new Promise(r => requestAnimationFrame(() => r()));
+  globalThis.dire = t => { j(t); if (q.get("journal") && /images\/s/.test(t)) $("v").textContent = t.split(" · ").slice(0, 2).join(" · "); }; globalThis.pret = () => { $("attente").style.display = "none"; c.style.display = "block"; cadrer(); };
+  p.globals.set("LARGEUR", L); p.globals.set("LANGUE", T[0] + ".UTF-8"); p.globals.set("HAUTEUR", H); p.globals.set("DUREE", location.hostname === "127.0.0.1" ? +(q.get("duree") || 0) : 0);
+  await p.runPythonAsync(`
+import sys, os, importlib; importlib.invalidate_caches(); sys.path.insert(0, "/jeu"); os.chdir("/jeu"); os.environ["ASTRALYS_CLIENT"] = "/joueur"; os.environ["LANG"] = os.environ["LC_ALL"] = os.environ["LANGUAGE"] = LANGUE
+import relie
+await relie.demarrer(LARGEUR, HAUTEUR, DUREE)
+`);
+} catch (e) { $("attente").style.display = "none"; $("j").style.display = "block"; $("j").textContent = T[7] + "\n" + $("j").textContent.slice(-1500); j("ERREUR " + e + "\n" + (e.stack || "").slice(0, 1500)); }
+j("FINI");
+</script></body></html>

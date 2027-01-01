@@ -1,0 +1,293 @@
+/* Mise en page : une nuit, une station allumée, puis une route de huit mondes graduée du niveau 1 au niveau 100. */
+@font-face{font-family:"Cinzel";src:url("polices/Cinzel.ttf") format("truetype");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url("polices/AlegreyaSans-Medium.ttf") format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url("polices/AlegreyaSans-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+:root{
+  --nuit:#0d0f22; --soute:#171a36; --panneau:#23274f; --trait:#474d86;
+  --craie:#f1ecdf; --brume:#b9bbd9;
+  --lampe:#ffe3a8; --sarcelle:#57c2bb; --sarcelle-nuit:#0c2b30;
+  --seleneth:#ffe3a8; --korvane:#ff9d5c; --ysmerion:#c792ff;
+  --titre:"Cinzel",Georgia,serif; --texte:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--nuit);color:var(--craie);font:500 1.1875rem/1.6 var(--texte)}
+.bord{max-width:75rem;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.75rem,1.2rem + 2.2vw,2.75rem)}
+h3{font-size:1.375rem}
+p{margin:0;max-width:40rem}
+a{color:var(--lampe);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--sarcelle);outline-offset:3px;border-radius:2px}
+img{display:block;max-width:100%;height:auto}
+.doux{color:var(--brume)}
+.saut{position:absolute;left:-999px}
+.saut:focus{left:16px;top:16px;background:var(--lampe);color:var(--nuit);padding:.5rem 1rem;z-index:20}
+
+.tete{position:relative;z-index:5}
+.tete .bord{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 2rem;padding-block:1rem}
+.marque{display:flex;align-items:center;gap:.65rem;font:600 1.25rem/1 var(--titre);color:var(--craie);text-decoration:none}
+.marque img{width:36px;height:36px}
+.tete nav{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+.tete nav a{color:var(--brume);text-decoration:none;padding-block:.4rem;border-bottom:2px solid transparent}
+.tete nav a:hover{color:var(--craie)}
+.tete nav a[aria-current]{color:var(--craie);border-color:var(--lampe)}
+
+.bouton{display:inline-block;padding:.7rem 1.6rem;border-radius:6px;font-weight:700;text-decoration:none;background:var(--sarcelle);color:var(--sarcelle-nuit);box-shadow:inset 0 -3px 0 rgb(12 43 48/.35)}
+.bouton:hover{background:#74d6cf}
+.bouton.ferme{background:var(--panneau);color:var(--brume);box-shadow:inset 0 0 0 1px var(--trait)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem}
+
+/* accueil : la station */
+.tete:has(+main>.hero){position:absolute;inset:0 0 auto}
+.hero{position:relative}
+.scene{position:relative;overflow:hidden;max-height:46rem}
+.cadre{position:relative;animation:nuit 3.2s ease-out both}
+.cadre img{width:100%}
+.scene canvas,.decor canvas{will-change:transform;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--nuit),rgb(13 15 34/.7) 9%,rgb(13 15 34/0) 26%),linear-gradient(to bottom,rgb(13 15 34/.85),rgb(13 15 34/0) 7rem)}
+@media(min-width:81.8rem){.cadre{margin-top:-2.5vw}}
+/* une lueur posée sur chaque vraie lampe de l'image */
+.lampe{position:absolute;left:var(--x);top:var(--y);width:var(--l,13%);aspect-ratio:1;translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(closest-side,rgb(255 226 160/.8),rgb(255 190 96/.26) 32%,transparent);animation:allumer .9s var(--d) ease-out backwards,vaciller 4.6s calc(var(--d) + 1s) ease-in-out infinite}
+.lampe.bleu{--l:9%;background:radial-gradient(closest-side,rgb(170 232 255/.75),rgb(86 170 255/.24) 36%,transparent);animation-duration:.9s,6.4s}
+.lampe.globe{--l:11%;background:radial-gradient(closest-side,rgb(120 226 255/.6),rgb(80 180 255/.22) 45%,transparent)}
+.lampe.portail{--l:17%;background:radial-gradient(closest-side,rgb(176 140 255/.7),rgb(124 92 255/.3) 45%,transparent);animation-duration:.9s,3.4s}
+@keyframes nuit{from{filter:brightness(.38) saturate(.7)}}
+@keyframes allumer{from{opacity:0;scale:.2}60%{scale:1.35}}
+@keyframes vaciller{50%{opacity:.5}}
+.hero .bord{position:relative;z-index:2;display:grid;gap:1.1rem;margin-top:-4rem}
+.hero h1{font-size:clamp(3.25rem,1.6rem + 7.5vw,7rem);line-height:.95;letter-spacing:.01em;color:var(--lampe);background:linear-gradient(100deg,var(--lampe) 40%,#fffaf0 50%,var(--lampe) 60%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 1.6rem rgb(255 214 140/.45));animation:reflet 7s 2.6s ease-in-out 2}
+@keyframes reflet{0%{background-position:100% 0}22%,100%{background-position:0 0}}
+.hero p{font-size:clamp(1.1875rem,1.05rem + .6vw,1.5rem);line-height:1.45;max-width:37rem}
+.faits{margin-top:.25rem;font-size:1.0625rem!important;color:var(--brume)}
+
+.bande{padding-block:clamp(3.5rem,2rem + 6vw,7rem)}
+.entete{display:grid;gap:1rem;margin-bottom:2.5rem}
+
+/* la bande-annonce */
+.film{--ciel:url(images/ciel-ysmerion.webp);padding-bottom:0}
+.film .bord{display:grid;gap:2rem}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--nuit);border-radius:.5rem;box-shadow:0 0 0 1px var(--trait),0 0 4rem rgb(176 140 255/.22)}
+
+/* les chiffres du jeu */
+.chiffres{--ciel:url(images/ciel-ysmerion.webp);padding-bottom:0}
+.chiffres .etat{margin-top:.75rem;color:var(--brume)}
+.chiffres .etat::before{content:"";display:inline-block;width:.6rem;height:.6rem;margin-right:.6rem;border-radius:50%;background:var(--trait)}
+.chiffres[data-etat=ouvert] .etat::before{background:var(--sarcelle);box-shadow:0 0 .8rem var(--sarcelle)}
+.chiffres dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:2rem 1.5rem;margin:2rem 0 0}
+.chiffres dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:.35rem;padding-top:1rem;border-top:2px solid var(--trait)}
+.chiffres dl .direct{border-color:var(--sarcelle)}
+.chiffres dd{margin:0;font:600 clamp(2rem,1.5rem + 2vw,3rem)/1 var(--titre);color:var(--lampe);font-variant-numeric:lining-nums tabular-nums}
+.chiffres .direct dd{color:var(--sarcelle)}
+.chiffres dt{color:var(--craie);line-height:1.3}
+
+/* le Grand Silence */
+.silence .bord{display:grid;gap:2.5rem;align-items:center}
+.silence .recit{display:grid;gap:1.1rem}
+.maelis{position:relative;width:min(10rem,42vw);margin-inline:auto}
+.maelis img{position:relative;width:100%}
+.maelis::before,.maelis::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.maelis::before{inset:-12% -70%;background:radial-gradient(closest-side,rgb(255 214 140/.26),transparent)}
+/* sa lanterne */
+.maelis::after{left:10%;top:9%;width:110%;aspect-ratio:1;translate:-50% -50%;mix-blend-mode:screen;background:radial-gradient(closest-side,rgb(255 232 176/.75),rgb(255 196 104/.25) 34%,transparent);animation:vaciller 4.2s ease-in-out infinite}
+blockquote{margin:0;padding:1.25rem 1.5rem;background:var(--panneau);border:1px solid var(--trait);border-radius:10px;font-size:1.25rem;line-height:1.5}
+blockquote footer{margin-top:.6rem;font-size:1rem;color:var(--lampe)}
+@media(min-width:50rem){.silence .bord{grid-template-columns:minmax(0,1fr) 20rem;gap:4rem}.maelis{width:14rem}}
+
+/* la route des mondes */
+.mondes{background:var(--soute)}
+.route{position:relative}
+.route input{position:absolute;opacity:0;pointer-events:none}
+.escales{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.25rem;border-bottom:1px solid var(--trait)}
+.escales label{display:grid;grid-template-rows:5.5rem auto auto;justify-items:center;text-align:center;gap:.15rem;padding:.5rem .25rem 1rem;cursor:pointer;color:var(--brume);line-height:1.2;position:relative}
+.escales img{width:auto;max-height:4.6rem;max-width:88%;align-self:center;transition:transform .25s}
+.escales label:hover img{transform:scale(1.08)}
+.escales b{font-weight:700}
+.escales small{font-size:.9375rem;font-variant-numeric:tabular-nums}
+.escales label::after{content:"";position:absolute;bottom:-6px;width:11px;height:11px;border-radius:50%;background:var(--soute);border:2px solid var(--etoile)}
+.vues>article{display:none}
+.vue{margin-top:2rem;gap:1.75rem;align-items:center}
+.vue img{border-radius:10px;width:100%}
+.vue .texte{display:grid;gap:.8rem}
+.decor{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--trait),0 0 4.5rem -1rem var(--etoile)}
+.vue{animation:arriver .7s ease-out}
+@keyframes arriver{from{opacity:.25;filter:brightness(1.9) saturate(.6)}}
+.vue h3{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.125rem);color:var(--etoile)}
+.vue .cite{font-size:1.25rem;line-height:1.5}
+.vue dl{margin:.25rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;color:var(--brume)}
+.vue dt{color:var(--craie);font-weight:700}
+.vue dd{margin:0}
+.s-seleneth{--etoile:var(--seleneth)}.s-korvane{--etoile:var(--korvane)}.s-ysmerion{--etoile:var(--ysmerion)}
+#m-aurore:checked~.vues .v-aurore{display:grid}#m-aurore:checked~.escales [for=m-aurore]{color:var(--craie)}#m-aurore:checked~.escales [for=m-aurore]::after{background:var(--etoile);box-shadow:0 0 1rem .15rem var(--etoile)}#m-aurore:checked~.escales [for=m-aurore] img{filter:drop-shadow(0 0 1rem var(--etoile));transform:scale(1.12)}#m-aurore:focus-visible~.escales [for=m-aurore]{outline:3px solid var(--sarcelle)}#m-verdelune:checked~.vues .v-verdelune{display:grid}#m-verdelune:checked~.escales [for=m-verdelune]{color:var(--craie)}#m-verdelune:checked~.escales [for=m-verdelune]::after{background:var(--etoile);box-shadow:0 0 1rem .15rem var(--etoile)}#m-verdelune:checked~.escales [for=m-verdelune] img{filter:drop-shadow(0 0 1rem var(--etoile));transform:scale(1.12)}#m-verdelune:focus-visible~.escales [for=m-verdelune]{outline:3px solid var(--sarcelle)}#m-cendrelle:checked~.vues .v-cendrelle{display:grid}#m-cendrelle:checked~.escales [for=m-cendrelle]{color:var(--craie)}#m-cendrelle:checked~.escales [for=m-cendrelle]::after{background:var(--etoile);box-shadow:0 0 1rem .15rem var(--etoile)}#m-cendrelle:checked~.escales [for=m-cendrelle] img{filter:drop-shadow(0 0 1rem var(--etoile));transform:scale(1.12)}#m-cendrelle:focus-visible~.escales [for=m-cendrelle]{outline:3px solid var(--sarcelle)}#m-ambrecote:checked~.vues .v-ambrecote{display:grid}#m-ambrecote:checked~.escales [for=m-ambrecote]{color:var(--craie)}#m-ambrecote:checked~.escales [for=m-ambrecote]::after{background:var(--etoile);box-shadow:0 0 1rem .15rem var(--etoile)}#m-ambrecote:checked~.escales [for=m-ambrecote] img{filter:drop-shadow(0 0 1rem var(--etoile));transform:scale(1.12)}#m-ambrecote:focus-visible~.escales [for=m-ambrecote]{outline:3px solid var(--sarcelle)}#m-obole:checked~.vues .v-obole{display:grid}#m-obole:checked~.escales [for=m-obole]{color:var(--craie)}#m-obole:checked~.escales [for=m-obole]::after{background:var(--etoile);box-shadow:0 0 1rem .15rem var(--etoile)}#m-obole:checked~.escales [for=m-obole] img{filter:drop-shadow(0 0 1rem var(--etoile));transform:scale(1.12)}#m-obole:focus-visible~.escales [for=m-obole]{outline:3px solid var(--sarcelle)}#m-givrombre:checked~.vues .v-givrombre{display:grid}#m-givrombre:checked~.escales [for=m-givrombre]{color:var(--craie)}#m-givrombre:checked~.escales [for=m-givrombre]::after{background:var(--etoile);box-shadow:0 0 1rem .15rem var(--etoile)}#m-givrombre:checked~.escales [for=m-givrombre] img{filter:drop-shadow(0 0 1rem var(--etoile));transform:scale(1.12)}#m-givrombre:focus-visible~.escales [for=m-givrombre]{outline:3px solid var(--sarcelle)}#m-ysmere:checked~.vues .v-ysmere{display:grid}#m-ysmere:checked~.escales [for=m-ysmere]{color:var(--craie)}#m-ysmere:checked~.escales [for=m-ysmere]::after{background:var(--etoile);box-shadow:0 0 1rem .15rem var(--etoile)}#m-ysmere:checked~.escales [for=m-ysmere] img{filter:drop-shadow(0 0 1rem var(--etoile));transform:scale(1.12)}#m-ysmere:focus-visible~.escales [for=m-ysmere]{outline:3px solid var(--sarcelle)}#m-seuil:checked~.vues .v-seuil{display:grid}#m-seuil:checked~.escales [for=m-seuil]{color:var(--craie)}#m-seuil:checked~.escales [for=m-seuil]::after{background:var(--etoile);box-shadow:0 0 1rem .15rem var(--etoile)}#m-seuil:checked~.escales [for=m-seuil] img{filter:drop-shadow(0 0 1rem var(--etoile));transform:scale(1.12)}#m-seuil:focus-visible~.escales [for=m-seuil]{outline:3px solid var(--sarcelle)}
+@media(min-width:60rem){.vues>article.vue{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:3rem}}
+@media(max-width:47rem){
+  .scene{max-height:none;padding-top:4rem}
+  .scene::after{background:linear-gradient(to top,var(--nuit),rgb(13 15 34/.7) 9%,rgb(13 15 34/0) 26%),linear-gradient(to bottom,var(--nuit) 3rem,rgb(13 15 34/.8) 6rem,rgb(13 15 34/0) 10rem)}
+  .lampe{left:var(--xt);--l:26%}.lampe.bleu{--l:18%}.lampe.globe{--l:22%}.lampe.portail{--l:34%}
+  .escales{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;border:0;margin-inline:-20px;padding-inline:20px}
+  .escales label{flex:0 0 7rem;scroll-snap-align:center}
+}
+
+/* combats et classes */
+.cote{display:grid;gap:2rem;align-items:center}
+.cote img{border-radius:10px;border:1px solid var(--trait)}
+.cote>div{display:grid;gap:1rem}
+@media(min-width:60rem){.cote{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:3rem}}
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:2.5rem 1.5rem;margin:3.5rem 0 0;padding:0;list-style:none}
+.classes li{display:grid;grid-template-rows:19rem auto auto auto;gap:.4rem;align-content:start}
+.classes .figure{display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(50% 9% at 50% 96%,rgb(255 227 168/.28),transparent)}
+.classes img{max-height:18.5rem;width:auto}
+.classes h3{margin-top:.5rem}
+.classes .role{color:var(--lampe);line-height:1.3}
+.classes p{line-height:1.45}
+
+@media(min-width:60rem){.hero .bord{grid-template-columns:auto minmax(0,1fr);column-gap:4rem;align-items:end}.hero h1{grid-row:1/4;align-self:center}}
+@media(max-width:38rem){.classes{gap:2rem}.classes li{grid-template:auto auto 1fr/7.5rem minmax(0,1fr);column-gap:1.25rem}.classes .figure{grid-row:1/4}.classes img{max-height:13rem}.classes h3{margin-top:.75rem}}
+
+/* chaque classe a sa lumière */
+.classes li{--aura:255 227 168}
+.c-bastion{--aura:104 170 255!important}.c-fulgurant{--aura:255 206 84!important}.c-astraliste{--aura:178 130 255!important}.c-technarque{--aura:255 150 84!important}.c-symbiote{--aura:120 230 130!important}
+.classes .figure{background:radial-gradient(46% 42% at 50% 56%,rgb(var(--aura)/.3),transparent),radial-gradient(50% 8% at 50% 97%,rgb(var(--aura)/.5),transparent)!important}
+.classes img{transition:translate .35s,filter .35s}
+.classes li:hover img{translate:0 -8px;filter:drop-shadow(0 0 1.1rem rgb(var(--aura)/.75))}
+
+/* le ciel des trois étoiles derrière les sections */
+.bande{position:relative;isolation:isolate;overflow:clip}
+.bande::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--nuit),rgb(17 19 44/var(--voile,.5)) 28%,rgb(17 19 44/var(--voile,.5)) 72%,var(--nuit)),var(--ciel) center/cover}
+.silence{--ciel:url(images/ciel-seleneth.webp)}.mondes{--ciel:url(images/ciel-ysmerion.webp)}.combats{--ciel:url(images/ciel-korvane.webp)}.ensemble{--ciel:url(images/ciel-seleneth.webp)}.fin{--ciel:url(images/ciel-ysmerion.webp)}.compagnons{--ciel:url(images/ciel-korvane.webp)}
+.combats{--voile:.66}
+.escales label:has(img):hover img{filter:drop-shadow(0 0 .9rem var(--etoile))}
+.bouton:not(.ferme){box-shadow:inset 0 -3px 0 rgb(12 43 48/.35),0 0 1.8rem -.2rem rgb(87 194 187/.65)}
+.betes img{filter:drop-shadow(0 .4rem .8rem rgb(0 0 0/.5));transition:translate .3s}
+.betes>li:hover img{translate:0 -8px}
+
+/* ensemble */
+.ensemble{background:var(--soute)}
+.duo{display:grid;gap:3rem}
+@media(min-width:60rem){.duo{grid-template-columns:1fr 1fr;gap:4rem}}
+.liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:2rem 2.5rem;margin:2rem 0 0}
+.liste dt{font:600 1.25rem/1.2 var(--titre);color:var(--lampe);margin-bottom:.35rem}
+.liste dd{margin:0;color:var(--craie)}
+.betes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:3.5rem 4rem;margin:0;padding:0;list-style:none}
+.betes img{width:100%;height:auto;border-bottom:2px solid var(--trait)}
+.tailles{display:grid;grid-template-columns:19fr 35fr 46fr;margin:.6rem 0 1.4rem;padding:0;list-style:none;text-align:center;font-size:.9375rem;line-height:1.3;color:var(--brume)}
+.tailles li{white-space:nowrap}
+.tailles b{display:block;font-size:1.0625rem;color:var(--craie)}
+.betes p{margin-top:.4rem}
+.betes .role{color:var(--lampe)}
+
+.fin{text-align:left}
+.fin .bord{display:grid;gap:1.25rem}
+
+.pied{border-top:1px solid var(--trait);color:var(--brume);font-size:1.0625rem}
+.pied .bord{display:flex;flex-wrap:wrap;gap:.75rem 2.5rem;justify-content:space-between;padding-block:2rem}
+.pied nav{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+.pied a{color:var(--brume)}
+
+/* musique */
+.son{position:fixed;z-index:15;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--trait);background:var(--panneau);color:var(--brume);cursor:pointer}
+.son:hover{color:var(--craie);border-color:var(--lampe)}
+.son[aria-pressed=true]{color:var(--lampe);box-shadow:0 0 1.4rem -.2rem rgb(255 214 140/.7)}
+.son[aria-pressed=true] .barre{display:none}
+
+/* pages de texte */
+.page{padding-block:clamp(2rem,1rem + 4vw,4.5rem) 5rem}
+.page h1{font-size:clamp(2.25rem,1.6rem + 3vw,3.75rem);margin-bottom:1rem;color:var(--lampe)}
+.page h2{font-size:1.75rem;margin:3rem 0 1rem}
+.page p+p{margin-top:.8rem}
+.page ul{margin:.5rem 0 0;padding-left:1.25rem;max-width:42rem}
+.page li+li{margin-top:.45rem}
+.chute{display:grid;gap:1rem;margin-top:2rem;padding:1.5rem;background:var(--soute);border:1px solid var(--trait);border-radius:10px}
+.chute dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem 1.25rem;margin:0}
+.chute dt{color:var(--brume)}.chute dd{margin:0;overflow-wrap:anywhere}
+.chute code{font-size:.9rem}
+.etapes{list-style:none;margin:1.5rem 0 0!important;padding:0!important;max-width:none!important;counter-reset:e;display:grid;gap:1.75rem}
+.etapes li{counter-increment:e;display:grid;grid-template-columns:3rem minmax(0,1fr);gap:0 1rem;margin:0!important}
+.etapes li::before{content:counter(e);font:600 2rem/1 var(--titre);color:var(--lampe);grid-row:span 4;padding-top:.1rem}
+.etapes h3{margin-bottom:.35rem}
+.etapes li>*{grid-column:2}
+.fenetre{margin-top:1rem;max-width:27rem;background:#1b5aa8;color:#fff;padding:1.25rem 1.4rem;border-radius:4px;font:400 .95rem/1.45 "Segoe UI",system-ui,sans-serif}
+.fenetre b{display:block;font-size:1.25rem;font-weight:400;margin-bottom:.5rem}
+.fenetre u{text-underline-offset:.2em}
+.fenetre span{display:block;text-align:right;margin-top:.9rem}
+.fenetre i{font-style:normal;border:2px solid #fff;padding:.25rem .8rem}
+.tableau{overflow-x:auto;margin-top:1rem}
+table{border-collapse:collapse;min-width:34rem;width:100%}
+th,td{text-align:left;vertical-align:top;padding:.65rem 1rem .65rem 0;border-bottom:1px solid var(--trait);line-height:1.4}
+th{color:var(--lampe)}
+details{border-bottom:1px solid var(--trait);padding-block:.85rem;max-width:46rem}
+summary{cursor:pointer;font-weight:700}
+details p{margin-top:.5rem;color:var(--brume)}
+.version{display:grid;gap:1.25rem;margin-top:3.5rem;padding-top:2.5rem;border-top:1px solid var(--trait)}
+.version ul{margin:0}
+.vues-version figure{margin:0}
+.vues-version img{border-radius:10px;border:1px solid var(--trait);width:100%}
+.vues-version figcaption{margin-top:.5rem;color:var(--brume);font-size:1rem;line-height:1.4}
+.paire{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+@media(min-width:60rem){.version:not(:has(.paire)):has(figure){grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:3rem;align-items:start}.version h2{grid-column:1/-1}.version:not(:has(.paire)) .vues-version{order:2}}
+.version h2{margin:0;font-variant-numeric:lining-nums}
+
+/* la page Installer : un ciel, un gardien par système, trois étapes reliées comme une constellation */
+.tete:has(+main>.choix),.tete:has(+main>.porte){position:absolute;inset:0 0 auto}
+.choix:not(:has(#os-windows:checked)) .pour-windows,.choix:not(:has(#os-mac:checked)) .pour-mac,.choix:not(:has(#os-linux:checked)) .pour-linux{display:none}
+.porte{position:relative;isolation:isolate;overflow:clip;padding-block:clamp(7rem,5rem + 5vw,10rem) clamp(2.5rem,2rem + 2vw,4rem);background:linear-gradient(to top,var(--nuit),rgb(13 15 34/0) 38%),linear-gradient(to right,rgb(13 15 34/.72),rgb(13 15 34/.1) 75%),url(images/ciel-ysmerion.webp) center/cover}
+.porte canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.porte>.bord{display:grid;gap:2rem;align-items:center}
+.appel{display:grid;gap:1.25rem;justify-items:start}
+.appel h1{font-size:clamp(2.5rem,1.6rem + 4.2vw,4.75rem);color:var(--lampe);filter:drop-shadow(0 0 1.6rem rgb(255 214 140/.45))}
+.appel>p{max-width:34rem}
+.onglets{border:0;margin:.25rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.onglets legend{padding:0;margin-bottom:.5rem;color:var(--brume)}
+.onglets label{position:relative;cursor:pointer}
+.onglets input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.onglets span{display:block;padding:.5rem 1.35rem;border-radius:6px;border:1px solid var(--trait);background:rgb(23 26 54/.8);color:var(--brume);font-weight:700}
+.onglets label:hover span{color:var(--craie)}
+.onglets :checked+span{color:var(--lampe);border-color:var(--lampe);box-shadow:0 0 1.4rem -.3rem rgb(255 214 140/.7)}
+.onglets :focus-visible+span{outline:3px solid var(--sarcelle);outline-offset:3px}
+.bouton.grand{position:relative;overflow:hidden;font-size:1.375rem;padding:1rem 2.1rem;box-shadow:inset 0 -4px 0 rgb(12 43 48/.35),0 0 2.6rem -.2rem rgb(87 194 187/.8)}
+.bouton.grand::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.55) 50%,transparent 60%) 150% 0/260% 100% no-repeat;animation:balayer 5s 1.5s ease-in-out infinite}
+@keyframes balayer{0%{background-position:150% 0}30%,100%{background-position:-60% 0}}
+.appel .faits{margin-top:.9rem}
+.depart{color:var(--lampe)}.depart:empty{display:none}
+.depart button,.copie button{font:700 1rem/1 var(--texte);color:var(--craie);background:var(--panneau);border:1px solid var(--trait);border-radius:6px;padding:.65rem 1rem;cursor:pointer}
+.depart button{margin-top:.6rem}
+.depart button:hover,.copie button:hover{border-color:var(--lampe)}
+.gardiens{position:relative;justify-self:center;width:min(27rem,62vw)}
+.gardiens::before{content:"";position:absolute;inset:-14%;background:radial-gradient(closest-side,rgb(150 130 255/.42),rgb(87 194 187/.12) 55%,transparent);animation:vaciller 6s ease-in-out infinite}
+.gardiens img{position:relative;width:100%;filter:drop-shadow(0 1rem 1.6rem rgb(0 0 0/.55));animation:apparaitre .8s ease-out,flotter 6s ease-in-out infinite}
+@keyframes flotter{50%{translate:0 -12px}}
+@keyframes apparaitre{from{opacity:0;filter:brightness(3) blur(6px)}}
+.eclat{position:fixed;z-index:12;pointer-events:none;background:radial-gradient(circle,#fff,var(--lampe) 60%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+@media(min-width:60rem){.porte>.bord{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:3rem}}
+
+.etoilee{--ciel:url(images/ciel-seleneth.webp);padding-top:clamp(2rem,1rem + 3vw,4rem)}
+.constellation{list-style:none;margin:2.5rem 0 0;padding:0;counter-reset:e;display:grid;gap:2.5rem}
+.constellation li{counter-increment:e;position:relative;display:grid;gap:.6rem;align-content:start;padding-left:4rem}
+.constellation li::before{content:counter(e);position:absolute;left:0;top:0;width:2.75rem;height:2.75rem;display:grid;place-items:center;border-radius:50%;font:600 1.375rem/1 var(--titre);font-variant-numeric:lining-nums;color:var(--nuit);background:var(--lampe);box-shadow:0 0 1.6rem rgb(255 214 140/.6);animation:luire 4.5s calc(var(--k,0)*.6s) ease-in-out infinite}
+.constellation li:nth-child(2){--k:1}.constellation li:nth-child(3){--k:2}
+.constellation li:not(:last-child)::after{content:"";position:absolute;left:1.375rem;top:3.4rem;bottom:-1.9rem;border-left:2px dotted rgb(255 227 168/.5)}
+@keyframes luire{50%{box-shadow:0 0 2.6rem .3rem rgb(255 214 140/.85)}}
+.constellation h3{line-height:1.25;padding-top:.45rem}
+.constellation p{line-height:1.5}
+.constellation img{margin-top:.6rem;border-radius:10px;border:1px solid var(--trait);max-width:min(100%,27rem)}
+@media(min-width:60rem){
+  .constellation{grid-template-columns:repeat(3,minmax(0,1fr));gap:3rem}
+  .constellation li{padding:4rem 0 0}
+  .constellation li:not(:last-child)::after{left:3.5rem;right:-2.3rem;top:1.375rem;bottom:auto;border-left:0;border-top:2px dotted rgb(255 227 168/.5)}
+}
+
+.confiance{--ciel:url(images/ciel-korvane.webp);--voile:.66}
+.preuves{display:grid;gap:3rem;align-items:center}
+.preuves .liste{margin:0}
+@media(min-width:60rem){.preuves{grid-template-columns:minmax(0,1fr) 15rem;gap:4rem}.preuves .maelis{width:12rem}}
+.franc{display:grid;gap:1rem;margin-top:4rem;padding:clamp(1.25rem,1rem + 1.5vw,2.25rem);background:var(--soute);border:1px solid var(--trait);border-radius:10px;scroll-margin-top:1rem}
+.franc h3{font-size:1.5rem}
+.franc p{max-width:46rem}
+.franc details{border:0;padding-bottom:0;max-width:none}
+.empreinte p{margin-top:.8rem}
+.copie{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.copie code{font-size:.95rem;overflow-wrap:anywhere;color:var(--craie)}
+.aide>h2:first-child{margin-top:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

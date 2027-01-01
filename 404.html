@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Astralys</title>
+<link rel="icon" href="/images/logo.webp"><link rel="stylesheet" href="/style.css"></head>
+<body><main><div class="page bord"><h1 id="titre">Cette page n'existe pas</h1>
+<p id="texte">Le jeu et ses téléchargements sont toujours là.</p>
+<div class="actions"><a class="bouton" id="lien" href="/installer.html">Télécharger le jeu</a><a href="/">Aller à l'accueil</a></div></div></main>
+<script>
+const n = location.pathname.split("/telechargement/")[1];
+if (["Astralys-Installer.exe", "Astralys-Mac.zip", "Astralys-Linux.tar.gz"].includes(n)) {
+  const l = "https://github.com/Glyco-Mao/Glyco-Mao.github.io/releases/latest/download/" + n;
+  document.getElementById("titre").textContent = "Votre téléchargement commence";
+  document.getElementById("texte").textContent = "S'il ne démarre pas tout seul, utilisez le bouton.";
+  document.getElementById("lien").href = l;
+  location.replace(l);
+}
+</script></body></html>
